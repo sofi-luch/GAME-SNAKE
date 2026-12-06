@@ -91,6 +91,18 @@ int freeCellCount(const Game& snake) {
   return lengthSnakeBody;
 }
 
+void rotateBoard(Game& snake) {
+  auto rot = [](const Cell& c) {
+    return Cell{ HEIGHT_SCREEN - 1 - c.second, c.first };
+  };
+  deque<Cell> newBodySnake;
+  for (const Cell& c : snake.body) newBodySnake.push_back(rot(c));
+  snake.body = newBodySnake;
+  snake.apple = rot(snake.apple);
+  snake.direction = Cell{ -snake.direction.second, snake.direction.first };
+  swap(WIDTH_SCREEN, HEIGHT_SCREEN);
+}
+
 void print(const Game& snake) {
   for (int y_snake = 0; y_snake < HEIGHT_SCREEN; ++y_snake) {
     for (int x_snake = 0; x_snake < WIDTH_SCREEN; ++x_snake) {
