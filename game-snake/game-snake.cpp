@@ -24,6 +24,8 @@ struct Game {
 
   //new: constant obstacles
   vector<Cell> obstacles;
+  //new: successful move counter
+  int moves;
 };
 
 //new: Instead of checking “is the cell inside,” we turn it over to the other side.
