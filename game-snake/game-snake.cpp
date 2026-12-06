@@ -4,6 +4,7 @@
 #include <utility>
 #include <random>
 #include <string>
+#include <algorithm>
 
 using namespace std;
 using Cell = pair<int, int>; 
@@ -19,6 +20,10 @@ struct Game {
   int applesEaten;   
   bool gameOver;
   bool win;
+
+  //new: constant obstacles
+  vector<Cell> obstacles;
+
 };
 
 bool inside(const Cell& c) {
@@ -36,6 +41,14 @@ bool onSnake(const Game& snake, const Cell& c, bool ignoreTail) {
   return false;
 }
 
+//new: Is the cage occupied by a snake or an obstacle?
+bool occupied(const Game& snake, const Cell& c) {
+    if (onSnake(snake, c, false)) return true;
+    for (const Cell& nextObstacleCell : snake.obstacles)
+        if (nextObstacleCell == c) return true;
+    return false;
+}
+
 Cell randomFreeCell(const Game& snake) {
   static mt19937 rng(random_device{}());
   vector<Cell> free;
@@ -43,16 +56,16 @@ Cell randomFreeCell(const Game& snake) {
     for (int x_apple = 0; x_apple < WIDTH_SCREEN; ++x_apple)
       if (!onSnake(snake, {x_apple, y_apple}, false))
         free.push_back({x_apple, y_apple});
-  uniform_int_distribution<size_t> d(0, free.size() - 1);
-  return free[d(rng)];
+  uniform_int_distribution<size_t> randomNumberGenerator(0, free.size() - 1);
+  return free[randomNumberGenerator(rng)];
 }
 
 int freeCellCount(const Game& snake) {
-  int n = 0;
+  int lengthSnakeBody = 0;
   for (int y_snake = 0; y_snake < HEIGHT_SCREEN; ++y_snake)
     for (int x_snake = 0; x_snake < WIDTH_SCREEN; ++x_snake)
-      if (!onSnake(snake, {x_snake, y_snake}, false)) ++n;
-  return n;
+      if (!onSnake(snake, {x_snake, y_snake}, false)) ++lengthSnakeBody;
+  return lengthSnakeBody;
 }
 
 void print(const Game& snake) {
