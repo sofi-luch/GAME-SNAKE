@@ -24,8 +24,12 @@ struct Game {
 
   //new: constant obstacles
   vector<Cell> obstacles;
-
 };
+
+//new: Instead of checking “is the cell inside,” we turn it over to the other side.
+Cell wrap(const Cell& c) {
+  return Cell{(c.first + WIDTH_SCREEN) % WIDTH_SCREEN, (c.second + HEIGHT_SCREEN) % HEIGHT_SCREEN};
+}
 
 bool inside(const Cell& c) {
   return c.first >= 0 && c.first < WIDTH_SCREEN && c.second >= 0 && c.second < HEIGHT_SCREEN;
@@ -131,36 +135,52 @@ void step(Game& snake) {
     head.first + snake.direction.first, head.second + snake.direction.second
   };
 
-  //Impact against the wall
-  if (!inside(newHead)) {
-    snake.gameOver = true; return;
-  }
+  newHead.first = (newHead.first + WIDTH_SCREEN) % WIDTH_SCREEN;
+  newHead.second = (newHead.second + HEIGHT_SCREEN) % HEIGHT_SCREEN;
 
-  for (const Cell& nextObstacleCell : snake.obstacles)
-    if (nextObstacleCell == newHead) {snake.gameOver = true; return;}
+  ////Impact against the wall
+  //if (!inside(newHead)) {
+  //  snake.gameOver = true; return;
+  //}
 
   bool eats = (newHead == snake.apple);
   if (onSnake(snake, newHead, !eats)) {snake.gameOver = true; return;}
+  
+  for (const Cell& nextObstacleCell : snake.obstacles) {
+    if (nextObstacleCell == newHead) {
+      snake.gameOver = true; return;
+    }
+  }
 
   snake.body.push_front(newHead);
+
   if (eats) {
     snake.applesEaten++;
-    vector<Cell> free = freeCells(snake);
-    if (free.empty()) {snake.win = true; return;}
+    //vector<Cell> free = freeCells(snake);
+    //if (free.empty()) {snake.win = true; return;}
 
     //new: After every fifth apple, we place an obstacle.
     //before the apple appears; if only one cell is free, we leave it for the apple.
-    if (snake.applesEaten % 5 == 0 && free.size() > 1) {
-      // pickRandom removes the cage from free
-      Cell newObstacle = pickRandom(free); 
-      snake.obstacles.push_back(newObstacle);
-    }
-    if (free.empty()) {snake.win = true; return;}
+    //if (snake.applesEaten % 5 == 0 && free.size() > 1) {
+      //// pickRandom removes the cage from free
+      //Cell newObstacle = pickRandom(free); 
+      //snake.obstacles.push_back(newObstacle);
+    //}
+    //if (free.empty()) {snake.win = true; return;}
 
-    snake.apple = pickRandom(free);
+    //snake.apple = pickRandom(free);
+  //}
+  //else {
+    //snake.body.pop_back();
+  //}
+    
+    if (freeCellCount(snake) == 0) {
+      snake.win = true; return;
+    }
+    snake.apple = randomFreeCell(snake);
   }
   else {
-    snake.body.pop_back();
+      snake.body.pop_back();
   }
 }
 
