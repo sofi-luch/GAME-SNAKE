@@ -10,8 +10,8 @@ using namespace std;
 
 using Cell = pair<int, int>; 
 
-const int WIDTH_SCREEN = 10;
-const int HEIGHT_SCREEN = 10;
+int WIDTH_SCREEN = 10;
+int HEIGHT_SCREEN = 10;
 
 struct Game {
   deque<Cell> body;  
