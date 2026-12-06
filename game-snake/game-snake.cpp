@@ -48,6 +48,22 @@ bool occupied(const Game& snake, const Cell& c) {
         if (nextObstacleCell == c) return true;
     return false;
 }
+vector<Cell> freeCells(const Game& snake) {
+    vector<Cell> free;
+    for (int y_snake = 0; y_snake < HEIGHT_SCREEN; ++y_snake)
+        for (int x_snake = 0; x_snake < WIDTH_SCREEN; ++x_snake)
+            if (!occupied(snake, {x_snake, y_snake}))
+                free.push_back({x_snake, y_snake});
+    return free;
+}
+Cell pickRandom(vector<Cell>& cells) {
+    static mt19937 rng(random_device{}());
+    uniform_int_distribution<size_t> randomNumberGenerator(0, cells.size() - 1);
+    size_t i = randomNumberGenerator(rng);
+    Cell c = cells[i];
+    cells.erase(cells.begin() + i); 
+    return c;
+}
 
 Cell randomFreeCell(const Game& snake) {
   static mt19937 rng(random_device{}());
@@ -75,7 +91,12 @@ void print(const Game& snake) {
       if (c == snake.body.front())       cout << '@';
       else if (onSnake(snake, c, false)) cout << 'o';
       else if (c == snake.apple)         cout << '*';
-      else                               cout << '.';
+      else {
+        bool isObstacle = false;
+        for (const Cell& nextObstacleCell : snake.obstacles)
+          if (nextObstacleCell == c) isObstacle = true;
+        cout << (isObstacle ? '#' : '.');
+      }
     }
     cout << '\n';
   }
@@ -114,26 +135,30 @@ void step(Game& snake) {
     snake.gameOver = true; return;
   }
 
-  bool eats = (newHead == snake.apple);
-  // impact on the body
-  if (onSnake(snake, newHead, !eats)) {
-    snake.gameOver = true; return;
-  }
+  for (const Cell& nextObstacleCell : snake.obstacles)
+    if (nextObstacleCell == newHead) {snake.gameOver = true; return;}
 
-  // new head
+  bool eats = (newHead == snake.apple);
+  if (onSnake(snake, newHead, !eats)) {snake.gameOver = true; return;}
+
   snake.body.push_front(newHead);
   if (eats) {
     snake.applesEaten++;
-    // the entire field is occupied — victory
-    if (freeCellCount(snake) == 0) {
-      snake.win = true;
-      return;
+    vector<Cell> free = freeCells(snake);
+    if (free.empty()) {snake.win = true; return;}
+
+    //new: After every fifth apple, we place an obstacle.
+    //before the apple appears; if only one cell is free, we leave it for the apple.
+    if (snake.applesEaten % 5 == 0 && free.size() > 1) {
+      // pickRandom removes the cage from free
+      Cell newObstacle = pickRandom(free); 
+      snake.obstacles.push_back(newObstacle);
     }
-    // We don’t remove the tail — the snake has grown.
-    snake.apple = randomFreeCell(snake);
+    if (free.empty()) {snake.win = true; return;}
+
+    snake.apple = pickRandom(free);
   }
   else {
-    // the usual move: the tail goes away
     snake.body.pop_back();
   }
 }
