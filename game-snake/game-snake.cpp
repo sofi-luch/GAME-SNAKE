@@ -149,22 +149,22 @@ void step(Game& snake) {
     head.first + snake.direction.first, head.second + snake.direction.second
   };
 
-  newHead.first = (newHead.first + WIDTH_SCREEN) % WIDTH_SCREEN;
-  newHead.second = (newHead.second + HEIGHT_SCREEN) % HEIGHT_SCREEN;
+  //newHead.first = (newHead.first + WIDTH_SCREEN) % WIDTH_SCREEN;
+  //newHead.second = (newHead.second + HEIGHT_SCREEN) % HEIGHT_SCREEN;
 
-  ////Impact against the wall
-  //if (!inside(newHead)) {
-  //  snake.gameOver = true; return;
-  //}
+  //Impact against the wall
+  if (!inside(newHead)) {
+    snake.gameOver = true; return;
+  }
 
   bool eats = (newHead == snake.apple);
   if (onSnake(snake, newHead, !eats)) {snake.gameOver = true; return;}
   
-  for (const Cell& nextObstacleCell : snake.obstacles) {
-    if (nextObstacleCell == newHead) {
-      snake.gameOver = true; return;
-    }
-  }
+  //for (const Cell& nextObstacleCell : snake.obstacles) {
+  //  if (nextObstacleCell == newHead) {
+  //    snake.gameOver = true; return;
+  //  }
+  //}
 
   snake.body.push_front(newHead);
 
@@ -196,6 +196,12 @@ void step(Game& snake) {
   else {
       snake.body.pop_back();
   }
+
+  ++snake.moves;
+  if (snake.moves == 10) {
+    rotateBoard(snake);                 
+    snake.moves = 0;
+  }
 }
 
 int main() {
@@ -211,7 +217,12 @@ int main() {
   while (!snake.gameOver && !snake.win) {
     print(snake);
     readCommand(snake);
-    if (!snake.gameOver) step(snake);
+    if (!snake.gameOver) {
+      step(snake);
+      //new: Every 10 successful moves — rotate the field.
+      if (!snake.gameOver && snake.moves % 10 == 0)
+        rotateBoard(snake);
+    }
   }
 
   print(snake);
