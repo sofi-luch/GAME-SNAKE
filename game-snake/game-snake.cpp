@@ -7,6 +7,7 @@
 #include <algorithm>
 
 using namespace std;
+
 using Cell = pair<int, int>; 
 
 const int WIDTH_SCREEN = 10;
